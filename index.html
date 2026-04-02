@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratory Higgh Glass FULL SYSTEM</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Poppins;background:#f1f5f9}
+header{background:#fff;padding:15px 30px;display:flex;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.hero{background:linear-gradient(135deg,#1E3A8A,#3B82F6);color:#fff;text-align:center;padding:50px}
+.container{padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.card{background:#fff;padding:15px;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,.1)}
+button{padding:8px 12px;margin:3px;border:none;border-radius:6px;background:#1E3A8A;color:#fff;cursor:pointer}
+input{padding:8px;margin:5px;width:100%}
+.cart{position:fixed;right:20px;top:80px;background:#fff;padding:15px;width:260px;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,.2)}
+.admin{background:#fff;padding:15px;margin-top:20px;border-radius:10px}
+.login{position:fixed;top:0;left:0;width:100%;height:100%;background:#0008;display:flex;align-items:center;justify-content:center}
+.login-box{background:#fff;padding:20px;border-radius:10px;width:300px}
+</style>
+</head>
+<body>
+
+<div id="loginPage" class="login">
+<div class="login-box">
+<h3>Login Admin</h3>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+</div>
+
+<header>
+<h2>Laboratory Higgh Glass</h2>
+</header>
+
+<section class="hero">
+<h1>FULL SYSTEM STORE</h1>
+<p>Sudah pakai login + database local</p>
+</section>
+
+<div class="container">
+<h2>Produk</h2>
+<div class="grid" id="produk"></div>
+
+<div class="admin" id="adminPanel" style="display:none">
+<h3>Admin Panel</h3>
+<input id="nama" placeholder="Nama Produk">
+<input id="harga" placeholder="Harga">
+<button onclick="tambahProduk()">Tambah</button>
+</div>
+</div>
+
+<div class="cart">
+<h4>Keranjang</h4>
+<ul id="list"></ul>
+<b>Total: Rp <span id="total">0</span></b><br>
+<button onclick="checkout()">Checkout WA</button>
+</div>
+
+<script>
+let produk = JSON.parse(localStorage.getItem('produk')) || [
+{name:'Mikroskop',harga:500000},
+{name:'Gelas Ukur',harga:50000}
+];
+let cart=[];
+
+function save(){localStorage.setItem('produk',JSON.stringify(produk))}
+
+function renderProduk(){
+let el=document.getElementById('produk');
+el.innerHTML='';
+produk.forEach((p,i)=>{
+el.innerHTML+=`<div class="card">
+<h3>${p.nama}</h3>
+<p>Rp ${p.harga}</p>
+<button onclick="addCart(${i})">Tambah</button>
+<button onclick="editProduk(${i})">Edit</button>
+<button onclick="hapusProduk(${i})">Hapus</button>
+</div>`;
+});}
+
+function tambahProduk(){
+let nama=document.getElementById('nama').value;
+let harga=parseInt(document.getElementById('harga').value);
+if(nama && harga){produk.push({nama,harga});save();renderProduk();}}
+
+function editProduk(i){
+let nama=prompt('Nama baru',produk[i].nama);
+let harga=prompt('Harga baru',produk[i].harga);
+produk[i]={nama,harga:parseInt(harga)};save();renderProduk();}
+
+function hapusProduk(i){produk.splice(i,1);save();renderProduk();}
+
+function addCart(i){cart.push(produk[i]);renderCart();}
+
+function renderCart(){
+let list=document.getElementById('list');
+let total=0;list.innerHTML='';
+cart.forEach(item=>{list.innerHTML+=`<li>${item.nama} - Rp ${item.harga}</li>`;total+=item.harga});
+document.getElementById('total').innerText=total;}
+
+function checkout(){
+let text='Pesanan:%0A';
+cart.forEach(i=>{text+=i.nama+' - '+i.harga+'%0A'});
+window.open('https://wa.me/6289661478615?text='+text);}
+
+function login(){
+let u=document.getElementById('user').value;
+let p=document.getElementById('pass').value;
+if(u==='admin' && p==='1234'){
+document.getElementById('loginPage').style.display='none';
+document.getElementById('adminPanel').style.display='block';}
+else{alert('Login gagal');}}
+
+renderProduk();
+</script>
+
+</body>
+</html>
